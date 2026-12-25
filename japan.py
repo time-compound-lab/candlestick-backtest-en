@@ -121,9 +121,11 @@ class Tester:
         b = np.fft.irfft((self.fE[i] * g).sum(0), self.T)
         a, b = M.far(a), M.far(b)
         fake = (a[1:] / np.maximum(b[1:], 1))[b[1:] >= 0.3 * k]
+        # Far shifts can only land on stocks that stayed in the pool for years, and those did slightly better than the rest.
+        # So the shifted worlds centre a little above 0. That is not luck; the band is their spread around their own centre.
         diff = a[0] / k
-        return dict(count=k, days=int(S.any(0).sum()), diff=diff, se=np.sqrt((fake ** 2).mean()), win=(self.r[S] > 0).mean() * 100,
-                    base_win=self.base, p=(np.abs(fake) >= abs(diff) - 1e-12).mean(), worlds=len(fake))
+        return dict(count=k, days=int(S.any(0).sum()), diff=diff, se=fake.std(), centre=fake.mean(), win=(self.r[S] > 0).mean() * 100,
+                    base_win=self.base, p=(np.abs(fake - fake.mean()) >= abs(diff) - 1e-12).mean(), worlds=len(fake))
 
 
 if __name__ == "__main__":
